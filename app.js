@@ -1,4 +1,5 @@
 const express = require('express');
+const { randomInt } = require('crypto');
 
 // Appel de la fonction express() pour creer une instance de l'application
 // La variable app represente notre serveur web
@@ -40,6 +41,13 @@ app.get('/api/pokemons', (req, res) => {
   res.json(pokemons);
 });
 
+// Renvoie un pokemon choisi au hasard
+app.get('/api/pokemons/aleatoire', (req, res) => {
+  const index = randomInt(pokemons.length);
+
+  res.json(pokemons[index]);
+});
+
 // Renvoie un pokemon en fonction de son id
 app.get('/api/pokemons/:id', (req, res) => {
   const id = Number(req.params.id);
@@ -55,15 +63,35 @@ app.get('/api/pokemons/:id', (req, res) => {
   res.json(pokemon);
 });
 
+
 // renvoie la liste de tous les dresseurs au format JSON.
 app.get('/api/dresseurs', (req, res) => {
+  
+  const ville = req.query.ville;
+
+if (ville) {
+  const resultat = dresseurs.filter(d => d.ville === ville);
+  return res.json(resultat);
+}
   res.json(dresseurs);
+});
+
+
+
+//Renvoie le nombre total de dresseurs.
+app.get('/api/dresseurs/nombre', (req, res) => {
+  const nombre = dresseurs.length;
+  res.json({ total: nombre });
 });
 
 //renvoie le dresseur correspondant à l'identifiant.
 app.get('/api/dresseurs/:id', (req, res) => {
   const id = Number(req.params.id);
   const dresseur = dresseurs.find(d => d.id === id);
+
+  if (Number.isNaN(id)) {
+    return res.status(400).json({ error: 'Identifiant invalide' });
+  }
 
   if (!dresseur) {
     return res.status(404).json({ error: 'Dresseur non trouvé' });
