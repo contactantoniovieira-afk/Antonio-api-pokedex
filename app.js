@@ -15,6 +15,13 @@ const pokemons = [
   { id: 37, name: 'Vulpix', type: 'feu' },
 ];
 
+const dresseurs = [
+  { id: 1, name: 'Sacha', ville: 'bourg-palette' },
+  { id: 2, name: 'Ondine', ville: 'azuria' },
+  { id: 3, name: 'Pierre', ville: 'argenta' },
+  { id: 4, name: 'Régis', ville: 'bourg-palette' }
+];
+
 // Definit la route GET '/'
 app.get('/', (req, res) => {
   // renvoie une chaine de caracteres au navigateur
@@ -31,6 +38,18 @@ app.get('/api/pokemons/:id', (req, res) => {
   const id = Number(req.params.id);
   const pokemon = pokemons.find(p => p.id === id);
   res.json(pokemon);
+});
+
+// renvoie la liste de tous les dresseurs au format JSON.
+app.get('/api/dresseurs', (req, res) => {
+  res.json(dresseurs);
+});
+
+//renvoie le dresseur correspondant à l'identifiant.
+app.get('/api/dresseurs/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const dresseur = dresseurs.find(d => d.id === id);
+  res.json(dresseur);
 });
 
 // Demarre le serveur 
