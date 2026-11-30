@@ -30,13 +30,28 @@ app.get('/', (req, res) => {
 
 // Renvoie la liste des pokemons
 app.get('/api/pokemons', (req, res) => {
+  const type = req.query.type;
+
+  if (type) {
+    const resultat = pokemons.filter(p => p.type === type);
+    return res.json(resultat);
+  }
+
   res.json(pokemons);
 });
 
 // Renvoie un pokemon en fonction de son id
 app.get('/api/pokemons/:id', (req, res) => {
   const id = Number(req.params.id);
+
+  if (Number.isNaN(id)) {
+    return res.status(400).json({ error: 'Identifiant invalide' });
+  }
   const pokemon = pokemons.find(p => p.id === id);
+
+  if (!pokemon) {
+    return res.status(404).json({ error: 'Pokemon non trouvé' });
+  }
   res.json(pokemon);
 });
 
@@ -49,6 +64,10 @@ app.get('/api/dresseurs', (req, res) => {
 app.get('/api/dresseurs/:id', (req, res) => {
   const id = Number(req.params.id);
   const dresseur = dresseurs.find(d => d.id === id);
+
+  if (!dresseur) {
+    return res.status(404).json({ error: 'Dresseur non trouvé' });
+  }
   res.json(dresseur);
 });
 
