@@ -43,7 +43,15 @@ app.use((req, res, next) => {
   next();
 });
 
+const verifierId = (req, res, next) => {
+  const id = Number(req.params.id);
+  if (Number.isNaN(id)) {
+    res.status(400).json({ error: "l'id doit être un nombre" });
+  }
 
+  req.id = id;
+  next();
+};
 
 // Definit la route GET '/'
 app.get('/', (req, res) => {
@@ -71,13 +79,9 @@ app.get('/api/pokemons/aleatoire', (req, res) => {
 });
 
 // Renvoie un pokemon en fonction de son id
-app.get('/api/pokemons/:id', (req, res) => {
-  const id = Number(req.params.id);
-
-  if (Number.isNaN(id)) {
-    return res.status(400).json({ error: 'Identifiant invalide' });
-  }
-  const pokemon = pokemons.find(p => p.id === id);
+app.get('/api/pokemons/:id', verifierId, (req, res) => {
+  
+  const pokemon = pokemons.find(p => p.id === req.id);
 
   if (!pokemon) {
     return res.status(404).json({ error: 'Pokemon non trouvé' });
