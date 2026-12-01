@@ -23,6 +23,14 @@ const dresseurs = [
   { id: 4, name: 'Régis', ville: 'bourg-palette' }
 ];
 
+// Affiche chaque requete recu dans le terminal
+app.use((req, res, next) => {
+  console.log(`Requete recu : ${req.method} ${req.url}`);
+
+  
+  next();
+});
+
 // Definit la route GET '/'
 app.get('/', (req, res) => {
   // renvoie une chaine de caracteres au navigateur
@@ -97,6 +105,11 @@ app.get('/api/dresseurs/:id', (req, res) => {
     return res.status(404).json({ error: 'Dresseur non trouvé' });
   }
   res.json(dresseur);
+});
+
+app.use((req, res, next) => {
+  res.status(404).json({ message: 'Route introuvable' });
+  next();
 });
 
 // Demarre le serveur 
