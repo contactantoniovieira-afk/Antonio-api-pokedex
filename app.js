@@ -23,6 +23,8 @@ const dresseurs = [
   { id: 4, name: 'Régis', ville: 'bourg-palette' }
 ];
 
+
+
 // Affiche chaque requete recu dans le terminal
 app.use((req, res, next) => {
   console.log(`Requete recu : ${req.method} ${req.url}`);
@@ -30,6 +32,18 @@ app.use((req, res, next) => {
   
   next();
 });
+
+// Affiche le nombre de requettes recues par le serveur
+app.use((req, res, next) => {
+  if (!app.locals.requeteCount) {
+    app.locals.requeteCount = 0;
+  }
+  app.locals.requeteCount++;
+
+  next();
+});
+
+
 
 // Definit la route GET '/'
 app.get('/', (req, res) => {
@@ -107,9 +121,13 @@ app.get('/api/dresseurs/:id', (req, res) => {
   res.json(dresseur);
 });
 
-app.use((req, res, next) => {
+// Renvoie le nombre de requetes recues par le serveur
+app.get('/api/statistiques', (req, res) => {
+  res.json({ nombreDeRequetes: app.locals.requeteCount });
+});
+
+app.use((req, res) => {
   res.status(404).json({ message: 'Route introuvable' });
-  next();
 });
 
 // Demarre le serveur 
