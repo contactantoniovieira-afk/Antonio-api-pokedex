@@ -1,5 +1,6 @@
 const express = require('express');
 const { randomInt } = require('crypto');
+const morgan = require('morgan');
 
 // Appel de la fonction express() pour creer une instance de l'application
 // La variable app represente notre serveur web
@@ -26,12 +27,7 @@ const dresseurs = [
 
 
 // Affiche chaque requete recu dans le terminal
-app.use((req, res, next) => {
-  console.log(`Requete recu : ${req.method} ${req.url}`);
-
-  
-  next();
-});
+app.use(morgan('dev'));
 
 // Affiche le nombre de requettes recues par le serveur
 app.use((req, res, next) => {
@@ -130,8 +126,19 @@ app.get('/api/statistiques', (req, res) => {
   res.json({ nombreDeRequetes: app.locals.requeteCount });
 });
 
+// Route de test: provoque volonterment une erreur pour tester le middleware de gestion des erreurs
+app.get('/api/test-erreur', (req, res) => {
+  throw new Error('Erreur volontaire pour tester le middleware de gestion des erreurs');
+});
+
 app.use((req, res) => {
   res.status(404).json({ message: 'Route introuvable' });
+});
+
+// gere toutes les erreures survenues dans les routes
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ message: 'Erreur interne du serveur' });
 });
 
 // Demarre le serveur 
