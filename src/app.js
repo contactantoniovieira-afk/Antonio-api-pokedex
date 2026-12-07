@@ -5,6 +5,7 @@ const pokemons = require('./data/pokemons');
 const dresseurs = require('./data/dresseurs');
 const verifierId = require('./middlewares/verifierId');
 const { chargerPokemon, chargerDresseur } = require('./middlewares/charger');
+const { routeIntrouvable, gestionErreurs } = require('./middlewares/erreurs');
 
 /*
 CRUD = Create, Read, Update, Delete
@@ -231,15 +232,7 @@ app.get('/api/test-erreur', (req, res) => {
   throw new Error('Erreur volontaire pour tester le middleware de gestion des erreurs');
 });
 
-app.use((req, res) => {
-  res.status(404).json({ message: 'Route introuvable' });
-});
 
-// gere toutes les erreures survenues dans les routes
-app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(500).json({ message: 'Erreur interne du serveur' });
-});
 
 // Demarre le serveur 
 app.listen(port, () => {
