@@ -112,6 +112,19 @@ app.put('/api/pokemons/:id', verifierId, (req, res) => {
   res.json(pokemon);
 })  
 
+// supprime un pokemon en fonction de son id
+app.delete('/api/pokemons/:id', verifierId, (req, res) => {
+  const index = pokemons.findIndex(p => p.id === req.id);
+
+  if (index === -1) {
+    return res.status(404).json({ error: 'Pokemon non trouvé' });
+  }
+
+  pokemons.splice(index, 1);
+  
+  res.status(204).send();
+});
+
 // renvoie la liste de tous les dresseurs au format JSON.
 app.get('/api/dresseurs', (req, res) => {
   
