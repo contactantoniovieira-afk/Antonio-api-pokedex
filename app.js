@@ -1,6 +1,8 @@
 const express = require('express');
 const { randomInt } = require('crypto');
 const morgan = require('morgan');
+const pokemons = require('./data/pokemons');
+const dresseurs = require('./data/dresseurs');
 
 /*
 CRUD = Create, Read, Update, Delete
@@ -13,22 +15,6 @@ const app = express();
 
 // Indique sur quel port le serveur doit ecouter les requetes
 const port = 3000;
-
-const pokemons = [
-  { id: 1, name: 'Bulbasaur', type: 'plante' },
-  { id: 4, name: 'Salamèche', type: 'feu' },
-  { id: 7, name: 'Carapuce', type: 'eau' },
-  { id: 25, name: 'Pikachu', type: 'électrique' },
-  { id: 37, name: 'Vulpix', type: 'feu' },
-];
-
-const dresseurs = [
-  { id: 1, name: 'Sacha', ville: 'bourg-palette' },
-  { id: 2, name: 'Ondine', ville: 'azuria' },
-  { id: 3, name: 'Pierre', ville: 'argenta' },
-  { id: 4, name: 'Régis', ville: 'bourg-palette' }
-];
-
 
 
 // Affiche chaque requete recu dans le terminal
