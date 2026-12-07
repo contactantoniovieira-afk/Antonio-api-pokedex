@@ -121,7 +121,7 @@ app.delete('/api/pokemons/:id', verifierId, (req, res) => {
   }
 
   pokemons.splice(index, 1);
-  
+
   res.status(204).send();
 });
 
@@ -135,6 +135,39 @@ if (ville) {
   return res.json(resultat);
 }
   res.json(dresseurs);
+});
+
+// modifie un dresseur en fonction de son id
+app.put('/api/dresseurs/:id', verifierId, (req, res) => {
+  const dresseur = dresseurs.find(d => d.id === req.id);
+
+  if (!dresseur) {
+    return res.status(404).json({ error: 'Dresseur non trouvé' });
+  }
+
+  const nom = req.body.nom;
+  const ville = req.body.ville;
+
+  if (!nom || !ville) {
+    return res.status(400).json({ error: 'Le nom et la ville du dresseur sont requis' });
+  }
+
+  dresseur.nom = nom;
+  dresseur.ville = ville;
+
+  res.json(dresseur);
+});
+
+// supprime un dresseur en fonction de son id
+app.delete('/api/dresseurs/:id', verifierId, (req, res) => {
+  const index = dresseurs.findIndex(d => d.id === req.id);
+
+  if (index === -1) {
+    return res.status(404).json({ error: 'Dresseur non trouvé' });
+  }
+
+  dresseurs.splice(index, 1);
+  res.status(204).send();
 });
 
 // Ajoute un nouveau pokemon à la liste des pokemons.
