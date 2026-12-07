@@ -6,6 +6,7 @@ const dresseurs = require('./data/dresseurs');
 const verifierId = require('./middlewares/verifierId');
 const { chargerPokemon, chargerDresseur } = require('./middlewares/charger');
 const { routeIntrouvable, gestionErreurs } = require('./middlewares/erreurs');
+const routerPokemons = require('./routes/pokemons');
 
 /*
 CRUD = Create, Read, Update, Delete
@@ -23,6 +24,7 @@ const port = 3000;
 // Affiche chaque requete recu dans le terminal
 app.use(morgan('dev'));
 app.use(express.json()); // Middleware pour parser le corps des requêtes en JSON
+app.use("/api/pokemons", routerPokemons); // Utilisation des routes définies dans le fichier routes/pokemons.js
 
 // Affiche le nombre de requettes recues par le serveur
 app.use((req, res, next) => {
@@ -41,69 +43,7 @@ app.get('/', (req, res) => {
   res.send('Hello, Express, wink wink !');
 });
 
-// Renvoie la liste des pokemons
-app.get('/api/pokemons', (req, res) => {
-  const type = req.query.type;
 
-  if (type) {
-    const resultat = pokemons.filter(p => p.type === type);
-    return res.json(resultat);
-  }
-
-  res.json(pokemons);
-});
-
-// Renvoie un pokemon choisi au hasard
-app.get('/api/pokemons/aleatoire', (req, res) => {
-  const index = randomInt(pokemons.length);
-
-  res.json(pokemons[index]);
-});
-
-// Renvoie un pokemon en fonction de son id
-app.get('/api/pokemons/:id', verifierId, chargerPokemon, (req, res) => {
-  
-  const pokemon = pokemons.find(p => p.id === req.id);
-
-  if (!pokemon) {
-    return res.status(404).json({ error: 'Pokemon non trouvé' });
-  }
-  res.json(pokemon);
-});
-
-// modifier un pokemon 
-app.put('/api/pokemons/:id', verifierId, (req, res) => {
-  const pokemon = pokemons.find(p => p.id === req.id);
-
-  if (!pokemon) {
-    return res.status(404).json({ error: 'Pokemon non trouvé' });
-  }
-
-  const nom = req.body.nom;
-  const type = req.body.type;
-
-  if (!nom || !type) {
-    return res.status(400).json({ error: 'Le nom et le type du pokemon sont requis' });
-  }
-
-  pokemon.nom = nom;
-  pokemon.type = type;
-
-  res.json(pokemon);
-})  
-
-// supprime un pokemon en fonction de son id
-app.delete('/api/pokemons/:id', verifierId, (req, res) => {
-  const index = pokemons.findIndex(p => p.id === req.id);
-
-  if (index === -1) {
-    return res.status(404).json({ error: 'Pokemon non trouvé' });
-  }
-
-  pokemons.splice(index, 1);
-
-  res.status(204).send();
-});
 
 // renvoie la liste de tous les dresseurs au format JSON.
 app.get('/api/dresseurs', (req, res) => {
@@ -150,30 +90,7 @@ app.delete('/api/dresseurs/:id', verifierId, (req, res) => {
   res.status(204).send();
 });
 
-// Ajoute un nouveau pokemon à la liste des pokemons.
-app.post('/api/pokemons', (req, res) => {
-  const nom = req.body.name;
-  const type = req.body.type;
 
-  if (!nom) {
-    res.status(400).json({ error: 'Le nom du pokemon est requis' });
-  }
-
-  if (!type) {
-    res.status(400).json({ error: 'Le type du pokemon est requis' });
-  }
-
-  let idMax = 0;
-  for (const pokemon of pokemons) {
-    if (pokemon.id > idMax) {
-      idMax = pokemon.id;
-    }
-  }
-  const nouveauPokemon = { id: idMax + 1, nom: nom, type: type };
-  pokemons.push(nouveauPokemon);
-
-  res.status(201).json(nouveauPokemon);
-});
 
 // Ajoute un nouveau dresseur à la liste des dresseurs.
 app.post('/api/dresseurs', (req, res) => {
