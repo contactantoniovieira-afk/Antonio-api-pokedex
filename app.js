@@ -91,6 +91,26 @@ app.get('/api/pokemons/:id', verifierId, (req, res) => {
   res.json(pokemon);
 });
 
+// modifier un pokemon 
+app.put('/api/pokemons/:id', verifierId, (req, res) => {
+  const pokemon = pokemons.find(p => p.id === req.id);
+
+  if (!pokemon) {
+    return res.status(404).json({ error: 'Pokemon non trouvé' });
+  }
+
+  const nom = req.body.nom;
+  const type = req.body.type;
+
+  if (!nom || !type) {
+    return res.status(400).json({ error: 'Le nom et le type du pokemon sont requis' });
+  }
+
+  pokemon.nom = nom;
+  pokemon.type = type;
+
+  res.json(pokemon);
+})  
 
 // renvoie la liste de tous les dresseurs au format JSON.
 app.get('/api/dresseurs', (req, res) => {
