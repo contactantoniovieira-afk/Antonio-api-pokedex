@@ -3,6 +3,8 @@ const { randomInt } = require('crypto');
 const morgan = require('morgan');
 const pokemons = require('./data/pokemons');
 const dresseurs = require('./data/dresseurs');
+const verifierId = require('./middlewares/verifierId');
+const { chargerPokemon, chargerDresseur } = require('./middlewares/charger');
 
 /*
 CRUD = Create, Read, Update, Delete
@@ -31,15 +33,6 @@ app.use((req, res, next) => {
   next();
 });
 
-const verifierId = (req, res, next) => {
-  const id = Number(req.params.id);
-  if (Number.isNaN(id)) {
-    res.status(400).json({ error: "l'id doit être un nombre" });
-  }
-
-  req.id = id;
-  next();
-};
 
 // Definit la route GET '/'
 app.get('/', (req, res) => {
@@ -67,7 +60,7 @@ app.get('/api/pokemons/aleatoire', (req, res) => {
 });
 
 // Renvoie un pokemon en fonction de son id
-app.get('/api/pokemons/:id', verifierId, (req, res) => {
+app.get('/api/pokemons/:id', verifierId, chargerPokemon, (req, res) => {
   
   const pokemon = pokemons.find(p => p.id === req.id);
 
@@ -213,7 +206,7 @@ app.get('/api/dresseurs/nombre', (req, res) => {
 });
 
 //renvoie le dresseur correspondant à l'identifiant.
-app.get('/api/dresseurs/:id', (req, res) => {
+app.get('/api/dresseurs/:id', verifierId, chargerDresseur, (req, res) => {
   const id = Number(req.params.id);
   const dresseur = dresseurs.find(d => d.id === id);
 
