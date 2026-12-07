@@ -2,6 +2,11 @@ const express = require('express');
 const { randomInt } = require('crypto');
 const morgan = require('morgan');
 
+/*
+CRUD = Create, Read, Update, Delete
+*/
+
+
 // Appel de la fonction express() pour creer une instance de l'application
 // La variable app represente notre serveur web
 const app = express();
@@ -28,6 +33,7 @@ const dresseurs = [
 
 // Affiche chaque requete recu dans le terminal
 app.use(morgan('dev'));
+app.use(express.json()); // Middleware pour parser le corps des requêtes en JSON
 
 // Affiche le nombre de requettes recues par le serveur
 app.use((req, res, next) => {
@@ -98,7 +104,30 @@ if (ville) {
   res.json(dresseurs);
 });
 
+// Ajoute un nouveau pokemon à la liste des pokemons.
+app.post('/api/pokemons', (req, res) => {
+  const nom = req.body.name;
+  const type = req.body.type;
 
+  if (!nom) {
+    res.status(400).json({ error: 'Le nom du pokemon est requis' });
+  }
+
+  if (!type) {
+    res.status(400).json({ error: 'Le type du pokemon est requis' });
+  }
+
+  let idMax = 0;
+  for (const pokemon of pokemons) {
+    if (pokemon.id > idMax) {
+      idMax = pokemon.id;
+    }
+  }
+  const nouveauPokemon = { id: idMax + 1, nom: nom, type: type };
+  pokemons.push(nouveauPokemon);
+
+  res.status(201).json(nouveauPokemon);
+});
 
 //Renvoie le nombre total de dresseurs.
 app.get('/api/dresseurs/nombre', (req, res) => {
