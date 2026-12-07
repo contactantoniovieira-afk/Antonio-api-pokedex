@@ -129,6 +129,31 @@ app.post('/api/pokemons', (req, res) => {
   res.status(201).json(nouveauPokemon);
 });
 
+// Ajoute un nouveau dresseur à la liste des dresseurs.
+app.post('/api/dresseurs', (req, res) => {
+  const nom = req.body.name;
+  const ville = req.body.ville;
+
+  if (!nom) {
+    res.status(400).json({ error: 'Le nom du dresseur est requis' });
+  }
+
+  if (!ville) {
+    res.status(400).json({ error: 'La ville du dresseur est requise' });
+  }
+
+  let idMax = 0;
+  for (const dresseur of dresseurs) {
+    if (dresseur.id > idMax) {
+      idMax = dresseur.id;
+    }
+  }
+  const nouveauDresseur = { id: idMax + 1, nom: nom, ville: ville };
+  dresseurs.push(nouveauDresseur);
+
+  res.status(201).json(nouveauDresseur);
+});
+
 //Renvoie le nombre total de dresseurs.
 app.get('/api/dresseurs/nombre', (req, res) => {
   const nombre = dresseurs.length;
@@ -149,6 +174,7 @@ app.get('/api/dresseurs/:id', (req, res) => {
   }
   res.json(dresseur);
 });
+
 
 // Renvoie le nombre de requetes recues par le serveur
 app.get('/api/statistiques', (req, res) => {
