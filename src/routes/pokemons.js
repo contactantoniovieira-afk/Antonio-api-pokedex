@@ -4,16 +4,19 @@ const pokemons = require('../data/pokemons');
 const verifierId = require('../middlewares/verifierId');
 const { chargerPokemon} = require('../middlewares/charger');
 const router = express.Router();
+const db = require('../config/database');
 
 // Renvoie la liste des pokemons
-router.get('/', (req, res) => {
+router.get('/',async (req, res) => {
   const type = req.query.type;
 
   if (type) {
-    const resultat = pokemons.filter(p => p.type === type);
+    const [resultat] = await db.execute('SELECT * FROM pokemons WHERE type=?', [type]);
     return res.json(resultat);
   }
 
+  // pkemons = [lignes, colonnes]
+  const [pokemons] = await db.execute('SELECT * FROM pokemons');
   res.json(pokemons);
 });
 
