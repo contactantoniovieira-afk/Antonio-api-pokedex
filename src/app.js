@@ -4,6 +4,7 @@ const morgan = require('morgan');
 const { routeIntrouvable, gestionErreurs } = require('./middlewares/erreurs');
 const routerPokemons = require('./routes/pokemons');
 const routerDresseurs = require('./routes/dresseurs');
+const sequelize = require('./config/sequelize');
 
 /*
 CRUD = Create, Read, Update, Delete
@@ -51,6 +52,14 @@ app.get('/api/test-erreur', (req, res) => {
   throw new Error('Erreur volontaire pour tester le middleware de gestion des erreurs');
 });
 
+
+sequelize.authenticate()
+  .then(() => {
+    console.log('Connexion à la base de données réussie.');
+  })
+  .catch((error) => {
+    console.error("Impossible de se connecter à la base de données", error.message);
+  });
 
 
 // Demarre le serveur 
