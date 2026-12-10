@@ -33,9 +33,7 @@ router.post('/',async (req, res) => {
     res.status(400).json({ error: 'Le type du pokemon est requis' });
   }
 
-  const [resultat] = await db.execute("INSERT INTO pokemons (nom, type) VALUES (?, ?)", [nom, type]);
-
-  const nouveauPokemon = { id: resultat.insertId, nom: nom, type: type };
+  const nouveauPokemon = await Pokemon.create({ nom: nom, type: type });
 
   res.status(201).json(nouveauPokemon);
 });
