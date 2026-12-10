@@ -4,6 +4,7 @@ const { chargerPokemon} = require('../middlewares/charger');
 const router = express.Router();
 const db = require('../config/database');
 const Pokemon = require('../models/pokemon');
+const sequelize = require('../config/sequelize');
 
 // Renvoie la liste des pokemons
 router.get('/',async (req, res) => {
@@ -41,9 +42,9 @@ router.post('/',async (req, res) => {
 
 // Renvoie un pokemon choisi au hasard
 router.get('/aleatoire',async (req, res) => {
-  const [pokemons] = await db.execute('SELECT * FROM pokemons ORDER BY RAND() LIMIT 1');
+  const pokemon = await Pokemon.findOne({ order: sequelize.random() });
 
-  res.json(pokemons[0]);
+  res.json(pokemon);
 });
 
 // Renvoie un pokemon en fonction de son id

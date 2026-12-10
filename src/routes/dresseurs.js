@@ -3,17 +3,18 @@ const verifierId = require('../middlewares/verifierId');
 const { chargerDresseur } = require('../middlewares/charger');
 const router = express.Router();
 const db = require('../config/database');
+const Dresseur = require('../models/Dresseur');
 
 // renvoie la liste de tous les dresseurs au format JSON.
 router.get('/', async (req, res) => {
   const ville = req.query.ville;
 
   if (ville) {
-    const [resultat] = await db.execute('SELECT * FROM dresseurs WHERE ville = ?', [ville]);
-    return res.json(resultat);
+    const dresseurs = await Dresseur.findAll({ where: { ville } });
+    return res.json(dresseurs);
   }
 
-  const [dresseurs] = await db.execute('SELECT * FROM dresseurs');
+  const dresseurs = await Dresseur.findAll();
   res.json(dresseurs);
 });
 
@@ -63,8 +64,8 @@ router.post('/', async (req, res) => {
 
 //Renvoie le nombre total de dresseurs.
 router.get('/nombre', async (req, res) => {
-  const [resultat] = await db.execute('SELECT COUNT(*) AS total FROM dresseurs');
-  res.json(resultat[0]);
+  const total = await Dresseur.count();
+  res.json({ total });
 });
 
 //renvoie le dresseur correspondant à l'identifiant.
