@@ -1,5 +1,4 @@
 const express = require('express');
-const dresseurs = require('../data/dresseurs');
 const verifierId = require('../middlewares/verifierId');
 const { chargerDresseur } = require('../middlewares/charger');
 const router = express.Router();
@@ -19,13 +18,7 @@ router.get('/', async (req, res) => {
 });
 
 // modifie un dresseur en fonction de son id
-router.put('/:id', verifierId, (req, res) => {
-  const dresseur = dresseurs.find(d => d.id === req.id);
-
-  if (!dresseur) {
-    return res.status(404).json({ error: 'Dresseur non trouvé' });
-  }
-
+router.put('/:id', verifierId, chargerDresseur, async (req, res) => {
   const nom = req.body.nom;
   const ville = req.body.ville;
 
@@ -33,45 +26,37 @@ router.put('/:id', verifierId, (req, res) => {
     return res.status(400).json({ error: 'Le nom et la ville du dresseur sont requis' });
   }
 
-  dresseur.nom = nom;
-  dresseur.ville = ville;
+  await db.execute('UPDATE dresseurs SET nom = ?, ville = ? WHERE id = ?', [nom, ville, req.id]);
 
-  res.json(dresseur);
+  res.json({ id: req.id, nom, ville });
 });
 
 // supprime un dresseur en fonction de son id
-router.delete('/:id', verifierId, (req, res) => {
-  const index = dresseurs.findIndex(d => d.id === req.id);
+router.delete('/:id', verifierId, async (req, res) => {
+  const [resultat] = await db.execute('DELETE FROM dresseurs WHERE id = ?', [req.id]);
 
-  if (index === -1) {
+  if (resultat.affectedRows === 0) {
     return res.status(404).json({ error: 'Dresseur non trouvé' });
   }
 
-  dresseurs.splice(index, 1);
   res.status(204).send();
 });
 
 // Ajoute un nouveau dresseur à la liste des dresseurs.
-router.post('/', (req, res) => {
+router.post('/', async (req, res) => {
   const nom = req.body.name;
   const ville = req.body.ville;
 
   if (!nom) {
-    res.status(400).json({ error: 'Le nom du dresseur est requis' });
+    return res.status(400).json({ error: 'Le nom du dresseur est requis' });
   }
 
   if (!ville) {
-    res.status(400).json({ error: 'La ville du dresseur est requise' });
+    return res.status(400).json({ error: 'La ville du dresseur est requise' });
   }
 
-  let idMax = 0;
-  for (const dresseur of dresseurs) {
-    if (dresseur.id > idMax) {
-      idMax = dresseur.id;
-    }
-  }
-  const nouveauDresseur = { id: idMax + 1, nom: nom, ville: ville };
-  dresseurs.push(nouveauDresseur);
+  const [resultat] = await db.execute('INSERT INTO dresseurs (nom, ville) VALUES (?, ?)', [nom, ville]);
+  const nouveauDresseur = { id: resultat.insertId, nom, ville };
 
   res.status(201).json(nouveauDresseur);
 });

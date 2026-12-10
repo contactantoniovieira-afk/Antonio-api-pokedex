@@ -3,7 +3,7 @@ const express = require('express');
 const morgan = require('morgan');
 const { routeIntrouvable, gestionErreurs } = require('./middlewares/erreurs');
 const routerPokemons = require('./routes/pokemons');
-const routerDresseurs = require('./routes/dresseur');
+const routerDresseurs = require('./routes/dresseurs');
 
 /*
 CRUD = Create, Read, Update, Delete

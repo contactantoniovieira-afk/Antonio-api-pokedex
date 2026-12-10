@@ -1,6 +1,4 @@
 const express = require('express');
-const { randomInt } = require('crypto');
-const pokemons = require('../data/pokemons');
 const verifierId = require('../middlewares/verifierId');
 const { chargerPokemon} = require('../middlewares/charger');
 const router = express.Router();
@@ -36,7 +34,6 @@ router.post('/',async (req, res) => {
   const [resultat] = await db.execute("INSERT INTO pokemons (nom, type) VALUES (?, ?)", [nom, type]);
 
   const nouveauPokemon = { id: resultat.insertId, nom: nom, type: type };
-  pokemons.push(nouveauPokemon);
 
   res.status(201).json(nouveauPokemon);
 });
