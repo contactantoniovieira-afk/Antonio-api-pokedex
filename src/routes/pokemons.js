@@ -21,7 +21,7 @@ router.get('/',async (req, res) => {
 });
 
 // Ajoute un nouveau pokemon à la liste des pokemons.
-router.post('/', (req, res) => {
+router.post('/',async (req, res) => {
   const nom = req.body.name;
   const type = req.body.type;
 
@@ -33,13 +33,9 @@ router.post('/', (req, res) => {
     res.status(400).json({ error: 'Le type du pokemon est requis' });
   }
 
-  let idMax = 0;
-  for (const pokemon of pokemons) {
-    if (pokemon.id > idMax) {
-      idMax = pokemon.id;
-    }
-  }
-  const nouveauPokemon = { id: idMax + 1, nom: nom, type: type };
+  const [resultat] = await db.execute("INSERT INTO pokemons (nom, type) VALUES (?, ?)", [nom, type]);
+
+  const nouveauPokemon = { id: resultat.insertId, nom: nom, type: type };
   pokemons.push(nouveauPokemon);
 
   res.status(201).json(nouveauPokemon);
