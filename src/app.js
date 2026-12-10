@@ -1,3 +1,4 @@
+require('dotenv').config(); // Charge les variables d'environnement depuis le fichier .env
 const express = require('express');
 const { randomInt } = require('crypto');
 const morgan = require('morgan');
