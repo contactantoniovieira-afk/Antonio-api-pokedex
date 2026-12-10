@@ -60,16 +60,16 @@ router.put('/:id', verifierId, chargerPokemon, async (req, res) => {
     return res.status(400).json({ error: 'Le nom et le type du pokemon sont requis' });
   }
 
-  await db.execute('UPDATE pokemons SET nom = ?, type = ? WHERE id = ?', [nom, type, req.id]);
+  await Pokemon.update({ nom: nom, type: type }, { where: { id: req.id } });
 
   res.json({ id: req.id, nom: nom, type: type });
 })  
 
 // supprime un pokemon en fonction de son id
 router.delete('/:id', verifierId, async (req, res) => {
-  const [resultat] = await db.execute('DELETE FROM pokemons WHERE id = ?', [req.id]);
+  const nombre = await Pokemon.destroy({ where: { id: req.id } });
 
-  if (resultat.affectedRows === 0) {
+  if (nombre === 0) {
     return res.status(404).json({ error: 'Pokemon non trouvé' });
   }
   
