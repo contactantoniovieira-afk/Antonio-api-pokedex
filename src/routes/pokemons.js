@@ -46,21 +46,15 @@ router.post('/', (req, res) => {
 });
 
 // Renvoie un pokemon choisi au hasard
-router.get('/aleatoire', (req, res) => {
-  const index = randomInt(pokemons.length);
+router.get('/aleatoire',async (req, res) => {
+  const [pokemons] = await db.execute('SELECT * FROM pokemons ORDER BY RAND() LIMIT 1');
 
-  res.json(pokemons[index]);
+  res.json(pokemons[0]);
 });
 
 // Renvoie un pokemon en fonction de son id
 router.get('/:id', verifierId, chargerPokemon, (req, res) => {
-  
-  const pokemon = pokemons.find(p => p.id === req.id);
-
-  if (!pokemon) {
-    return res.status(404).json({ error: 'Pokemon non trouvé' });
-  }
-  res.json(pokemon);
+  res.json(req.pokemon);
 });
 
 // modifier un pokemon 
